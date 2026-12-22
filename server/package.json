@@ -9,6 +9,7 @@
     "build": "prisma generate && tsc -p tsconfig.build.json",
     "start:api": "node dist/api/index.js",
     "start:worker": "node dist/worker/index.js",
+    "start:prod": "node dist/prod.js",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "s3:setup": "tsx scripts/setup-s3.ts",

@@ -1,18 +1,13 @@
-import { env } from '../config/env.js';
 import { prisma } from '../lib/db.js';
 import { logger } from '../lib/logger.js';
-import { getBoss, stopBoss } from '../lib/queue.js';
-import { createApp } from './app.js';
+import { stopBoss } from '../lib/queue.js';
+import { startApi, stopApi } from './start.js';
 
-await getBoss();
-
-const server = createApp().listen(env.PORT, () => {
-  logger.info(`API listening on http://localhost:${env.PORT}`);
-});
+const server = await startApi();
 
 const shutdown = async (signal: string) => {
   logger.info({ signal }, 'Shutting down API');
-  server.close();
+  await stopApi(server);
   await stopBoss();
   await prisma.$disconnect();
   process.exit(0);

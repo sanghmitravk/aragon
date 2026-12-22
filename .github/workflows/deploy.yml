@@ -78,11 +78,10 @@ jobs:
 
       - name: Check required deploy settings
         env:
-          RENDER_API_DEPLOY_HOOK_URL: ${{ secrets.RENDER_API_DEPLOY_HOOK_URL }}
-          RENDER_WORKER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_WORKER_DEPLOY_HOOK_URL }}
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
         run: |
           missing=0
-          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID VITE_API_URL RENDER_API_DEPLOY_HOOK_URL RENDER_WORKER_DEPLOY_HOOK_URL; do
+          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID VITE_API_URL RENDER_DEPLOY_HOOK_URL; do
             if [ -z "${!name}" ]; then
               echo "Missing required setting: $name"
               missing=1
@@ -93,10 +92,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Deploy API on Render
+      - name: Deploy API and worker on Render
         env:
-          RENDER_API_DEPLOY_HOOK_URL: ${{ secrets.RENDER_API_DEPLOY_HOOK_URL }}
-        run: curl -fsS -X POST "$RENDER_API_DEPLOY_HOOK_URL"
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
 
       - name: Wait for API health
         run: |
@@ -113,11 +112,6 @@ jobs:
           done
           echo "API did not become healthy in time"
           exit 1
-
-      - name: Deploy worker on Render
-        env:
-          RENDER_WORKER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_WORKER_DEPLOY_HOOK_URL }}
-        run: curl -fsS -X POST "$RENDER_WORKER_DEPLOY_HOOK_URL"
 
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
