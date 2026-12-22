@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ImageStatus {
+  PENDING_UPLOAD
+  PROCESSING
+  ACCEPTED
+  REJECTED
+  FAILED
+}
+
+enum RejectionReason {
+  UNSUPPORTED_FORMAT
+  FILE_TOO_SMALL
+  RESOLUTION_TOO_LOW
+  BLURRY
+  NO_FACE
+  FACE_TOO_SMALL
+  MULTIPLE_FACES
+  TOO_SIMILAR
+  DUPLICATE
+}
+
+model PhotoSet {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  images    Image[]
+
+  @@map("photo_sets")
+}
+
+model Image {
+  id               String           @id @default(uuid()) @db.Uuid
+  photoSetId       String           @map("photo_set_id") @db.Uuid
+  photoSet         PhotoSet         @relation(fields: [photoSetId], references: [id], onDelete: Cascade)
+  originalFilename String           @map("original_filename") @db.VarChar(255)
+  mimeType         String           @map("mime_type") @db.VarChar(64)
+  sizeBytes        Int              @map("size_bytes")
+  sha256           String?          @db.Char(64)
+  s3KeyOriginal    String           @map("s3_key_original")
+  s3KeyProcessed   String?          @map("s3_key_processed")
+  s3KeyThumb       String?          @map("s3_key_thumb")
+  width            Int?
+  height           Int?
+  status           ImageStatus      @default(PENDING_UPLOAD)
+  rejectionReason  RejectionReason? @map("rejection_reason")
+  rejectionMessage String?          @map("rejection_message")
+  metrics          Json?
+  phash            BigInt?
+  similarToImageId String?          @map("similar_to_image_id") @db.Uuid
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+  processedAt      DateTime?        @map("processed_at")
+  deletedAt        DateTime?        @map("deleted_at")
+
+  @@index([photoSetId, status])
+  @@index([photoSetId, createdAt])
+  @@map("images")
+}

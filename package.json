@@ -1,0 +1,23 @@
+{
+  "name": "aragon-photo-upload",
+  "private": true,
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,worker,client -c blue,magenta,green \"npm:dev:api\" \"npm:dev:worker\" \"npm:dev:client\"",
+    "dev:local": "concurrently -n s3,api,worker,client -c yellow,blue,magenta,green \"npm:dev:s3\" \"npm:dev:api\" \"npm:dev:worker\" \"npm:dev:client\"",
+    "dev:s3": "npm run dev:s3 -w server",
+    "dev:api": "npm run dev:api -w server",
+    "dev:worker": "npm run dev:worker -w server",
+    "dev:client": "npm run dev -w client",
+    "build": "npm run build -w server && npm run build -w client",
+    "test": "npm test -w server && npm test -w client",
+    "lint": "npm run lint -w server && npm run lint -w client",
+    "db:migrate": "npm run db:migrate -w server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
+  }
+}
