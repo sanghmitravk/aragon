@@ -7,3 +7,4 @@ dist/
 coverage/
 server/tests/fixtures/generated/
 server/.local-s3/
+.vercel
